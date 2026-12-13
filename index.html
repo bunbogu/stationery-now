@@ -67,7 +67,10 @@ async function loadProducts(){
         }
       }
     );
-    if(!response.ok) throw new Error("HTTP "+response.status);
+    
+  const detail = await response.text();if
+  throw new Error("HTTP " + response.status + ": " + detail);(
+  }!response.ok) {
     allProducts = await response.json();
     renderProducts();
   }catch(error){
@@ -89,9 +92,7 @@ function renderProducts(){
 
   const area = document.getElementById("products");
   if(!filtered.length){
-    area.innerHTML='<p class="status">該当する商品はありません。</p>';
-    return;
-  }
+    area.innerHTML = '<p class="status">接続エラー：' + escapeHTML(error.message) + '</p>';
 
   area.innerHTML = filtered.map(p=>{
     const brand = p.brands?.name || p.brand || "メーカー不明";

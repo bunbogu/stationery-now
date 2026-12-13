@@ -57,6 +57,7 @@ let category = "all";
 
 async function loadProducts(){
   const area = document.getElementById("products");
+area.innerHTML = '<p class="status">Supabaseへの接続処理を開始しました。</p>';
   try{
 console.log("Supabaseへの接続を開始します");
     const response = await fetch(

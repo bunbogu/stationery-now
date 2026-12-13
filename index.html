@@ -1,66 +1,132 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>STATIONERY NOW</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: #f4f7fc;
-      color: #17243b;
-      font-family: -apple-system, sans-serif;
-    }
-    header {
-      background: #101e38;
-      color: white;
-      padding: 22px 18px;
-    }
-    header small { color: #80baff; letter-spacing: 3px; }
-    header h1 { margin: 8px 0; font-size: 27px; }
-    header p { color: #c5d3e8; font-size: 13px; }
-    main { max-width: 850px; margin: auto; padding: 22px 16px; }
-    .search {
-      width: 100%; padding: 14px; border: 1px solid #d6dfed;
-      border-radius: 10px; font-size: 15px;
-    }
-    h2 { margin-top: 30px; font-size: 19px; }
-    .card {
-      background: white; border: 1px solid #e2e8f2;
-      border-radius: 13px; padding: 17px; margin: 12px 0;
-    }
-    .tag { color: #2875cf; font-size: 12px; font-weight: bold; }
-    .card h3 { margin: 8px 0; }
-    .card p { color: #68758a; font-size: 13px; }
-    footer { text-align: center; color: #8995a8; padding: 30px; font-size: 12px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STATIONERY NOW</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7fc;color:#17243a;font-family:Arial,"Noto Sans JP",sans-serif}
+header{background:#101d35;color:white;padding:30px 7%}
+header p{color:#9db8df;letter-spacing:2px;font-size:12px}
+header h1{font-size:30px;margin:10px 0}
+header .sub{color:#c4d1e5;letter-spacing:0}
+main{max-width:1100px;margin:auto;padding:28px 6%}
+.search{width:100%;padding:15px;border:1px solid #d5deeb;border-radius:10px;font-size:16px;margin-bottom:22px}
+h2{font-size:20px;margin:24px 0 14px}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filters button{border:1px solid #d5deeb;background:white;padding:9px 15px;border-radius:20px;color:#34445d}
+.filters button.active{background:#1765c1;color:white;border-color:#1765c1}
+#products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.card{background:white;border:1px solid #e3eaf3;border-radius:13px;padding:18px;box-shadow:0 3px 12px #182b4610}
+.card img{width:100%;height:150px;object-fit:contain;margin-bottom:12px}
+.brand{font-size:12px;color:#3974bd}
+.card h3{margin:8px 0;font-size:17px}
+.price{font-weight:bold;margin-top:12px}
+.status{color:#65758c;font-size:14px;padding:20px 0}
+footer{text-align:center;color:#8190a5;padding:30px;font-size:12px}
+</style>
 </head>
 <body>
-  <header>
-    <small>THE LATEST STATIONERY INFORMATION</small>
-    <h1>STATIONERY NOW</h1>
-    <p>筆記具の最新情報を、ひとつの場所に。</p>
-  </header>
-  <main>
-    <input class="search" type="search" placeholder="商品名・メーカー名で検索">
-    <h2>注目の筆記具</h2>
-    <section class="card">
-      <span class="tag">PENCIL</span>
-      <h3>新商品情報</h3>
-      <p>最新のシャープペンシル情報をお届けします。</p>
-    </section>
-    <section class="card">
-      <span class="tag">BALLPOINT PEN</span>
-      <h3>ボールペン情報</h3>
-      <p>新製品や注目モデルを紹介します。</p>
-    </section>
-    <section class="card">
-      <span class="tag">NEWS</span>
-      <h3>文房具ニュース</h3>
-      <p>メーカーの発表や新製品情報を掲載予定です。</p>
-    </section>
-  </main>
-  <footer>STATIONERY NOW © 2026</footer>
+<header>
+<p>THE LATEST STATIONERY INFORMATION</p>
+<h1>STATIONERY NOW</h1>
+<div class="sub">文房具の最新情報を、ここから。</div>
+</header>
+<main>
+<input id="search" class="search" placeholder="商品名・メーカー名で検索...">
+<h2>カテゴリー</h2>
+<div class="filters">
+<button class="active" data-category="all">すべて</button>
+<button data-category="シャープペン">シャープペン</button>
+<button data-category="ボールペン">ボールペン</button>
+<button data-category="その他">その他</button>
+</div>
+<h2>最新の商品情報</h2>
+<div id="products"><p class="status">商品情報を読み込んでいます...</p></div>
+</main>
+<footer>© STATIONERY NOW</footer>
+
+<script>
+const SUPABASE_URL = "https://pgnwlbjedgvocuchijks.supabase.co";
+const SUPABASE_KEY = "sb_publishable_xEwz44uvmR2JPKZZtyNlug_-6VCNPCG";
+
+let allProducts = [];
+let category = "all";
+
+async function loadProducts(){
+  const area = document.getElementById("products");
+  try{
+    const response = await fetch(
+      `${SUPABASE_URL}/rest/v1/products?select=*,brands(name)&order=created_at.desc`,
+      {
+        headers:{
+          "apikey":SUPABASE_KEY,
+          "Authorization":`Bearer ${SUPABASE_KEY}`
+        }
+      }
+    );
+    if(!response.ok) throw new Error("HTTP "+response.status);
+    allProducts = await response.json();
+    renderProducts();
+  }catch(error){
+    area.innerHTML = '<p class="status">商品情報を取得できませんでした。Supabaseの接続設定をご確認ください。</p>';
+    console.error(error);
+  }
+}
+
+function renderProducts(){
+  const query = document.getElementById("search").value.toLowerCase();
+  const filtered = allProducts.filter(p=>{
+    const brand = p.brands?.name || p.brand || "";
+    const matchesSearch = (p.name+" "+brand).toLowerCase().includes(query);
+    const matchesCategory = category==="all" ||
+      (category==="その他" && !["シャープペン","ボールペン"].includes(p.category)) ||
+      p.category===category;
+    return matchesSearch && matchesCategory;
+  });
+
+  const area = document.getElementById("products");
+  if(!filtered.length){
+    area.innerHTML='<p class="status">該当する商品はありません。</p>';
+    return;
+  }
+
+  area.innerHTML = filtered.map(p=>{
+    const brand = p.brands?.name || p.brand || "メーカー不明";
+    const image = p.image_url
+      ? `<img src="${escapeHTML(p.image_url)}" alt="">`
+      : "";
+    const price = p.price ? `¥${Number(p.price).toLocaleString("ja-JP")}` : "価格未登録";
+    return `<article class="card">
+      ${image}
+      <div class="brand">${escapeHTML(brand)}</div>
+      <h3>${escapeHTML(p.name)}</h3>
+      <div>${escapeHTML(p.category || "カテゴリー未登録")}</div>
+      <div class="price">${price}</div>
+    </article>`;
+  }).join("");
+}
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+document.getElementById("search").addEventListener("input",renderProducts);
+
+document.querySelectorAll(".filters button").forEach(button=>{
+  button.addEventListener("click",()=>{
+    document.querySelectorAll(".filters button").forEach(b=>b.classList.remove("active"));
+    button.classList.add("active");
+    category=button.dataset.category;
+    renderProducts();
+  });
+});
+
+loadProducts();
+</script>
 </body>
 </html>

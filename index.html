@@ -58,6 +58,7 @@ let category = "all";
 async function loadProducts(){
   const area = document.getElementById("products");
   try{
+console.log("Supabaseへの接続を開始します");
     const response = await fetch(
       `${SUPABASE_URL}/rest/v1/products?select=*,brands(name)&order=created_at.desc`,
       {
